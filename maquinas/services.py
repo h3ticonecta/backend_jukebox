@@ -1,12 +1,12 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Max, Sum
+from django.db.models import Count, Max, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from maquinas.models import Credito, Maquina, MusicaTocada
+from maquinas.models import Credito, CreditoOrigem, Maquina, MusicaTocada
 
 
 def coerce_maquina_id(value):
@@ -34,6 +34,12 @@ def money(value):
     if value is None:
         return '0.00'
     return f'{Decimal(value):.2f}'
+
+
+def _decimal_or_zero(value):
+    if value is None:
+        return Decimal('0')
+    return Decimal(value)
 
 
 def resolve_periodo(preset=None, inicio=None, fim=None):
@@ -110,7 +116,10 @@ def relatorio_faturamento(maquina_id=None, inicio=None, fim=None):
         'fim': fim or None,
         'maquina_id': int(maquina_id) if maquina_id else None,
         'faturamento_total': money(total),
-        'creditos_quantidade': creditos.count(),
+        'creditos_quantidade': int(
+            creditos.aggregate(total=Sum('quantidade_creditos'))['total'] or 0
+        ),
+        'transacoes_quantidade': creditos.count(),
         'tocadas_quantidade': tocadas.count(),
         'por_origem': por_origem,
         'por_maquina': por_maquina,
@@ -126,6 +135,7 @@ def leitura_faturamento(maquina, data_inicio=None, data_fim=None):
         fim=data_fim,
     )
     creditos = base['creditos_quantidade']
+    transacoes = base.get('transacoes_quantidade', creditos)
     faturamento = base['faturamento_total']
     tocadas = base['tocadas_quantidade']
 
@@ -143,10 +153,10 @@ def leitura_faturamento(maquina, data_inicio=None, data_fim=None):
         'total_creditos': creditos,
         'creditos_inseridos': creditos,
         'creditos_quantidade': creditos,
-        'transacoes': creditos,
-        'total_transacoes': creditos,
-        'count': creditos,
-        'quantidade': creditos,
+        'transacoes': transacoes,
+        'total_transacoes': transacoes,
+        'count': transacoes,
+        'quantidade': transacoes,
         'tocadas': tocadas,
         'tocadas_quantidade': tocadas,
         'por_origem': base['por_origem'],
@@ -226,15 +236,27 @@ def painel_administrativo(
     creditos = apply_period(creditos, inicio, fim)
     tocadas = apply_period(tocadas, inicio, fim)
 
-    total = creditos.aggregate(soma=Sum('valor'))['soma'] or Decimal('0')
+    resumo_agg = creditos.aggregate(
+        soma=Sum('valor'),
+        creditos_vendidos=Sum('quantidade_creditos'),
+        faturamento_pix=Sum('valor', filter=Q(origem=CreditoOrigem.PIX)),
+        faturamento_dinheiro=Sum('valor', filter=~Q(origem=CreditoOrigem.PIX)),
+    )
+    total = _decimal_or_zero(resumo_agg['soma'])
     stats_por_maquina = {
         row['maquina_id']: {
-            'total': row['total'] or Decimal('0'),
-            'quantidade': row['quantidade'],
+            'total': _decimal_or_zero(row['total']),
+            'creditos_concedidos': int(row['creditos_concedidos'] or 0),
+            'transacoes': row['transacoes'],
+            'faturamento_pix': _decimal_or_zero(row['faturamento_pix']),
+            'faturamento_dinheiro': _decimal_or_zero(row['faturamento_dinheiro']),
         }
         for row in creditos.values('maquina_id').annotate(
             total=Sum('valor'),
-            quantidade=Count('id'),
+            creditos_concedidos=Sum('quantidade_creditos'),
+            transacoes=Count('id'),
+            faturamento_pix=Sum('valor', filter=Q(origem=CreditoOrigem.PIX)),
+            faturamento_dinheiro=Sum('valor', filter=~Q(origem=CreditoOrigem.PIX)),
         )
     }
 
@@ -243,15 +265,28 @@ def painel_administrativo(
     for maquina in maquinas:
         stats = stats_por_maquina.get(
             maquina.id,
-            {'total': Decimal('0'), 'quantidade': 0},
+            {
+                'total': Decimal('0'),
+                'creditos_concedidos': 0,
+                'transacoes': 0,
+                'faturamento_pix': Decimal('0'),
+                'faturamento_dinheiro': Decimal('0'),
+            },
         )
         valor = stats['total']
+        pix_val = stats['faturamento_pix']
+        din_val = stats['faturamento_dinheiro']
         item = {
             'maquina_id': maquina.id,
             'nome_jukebox': maquina.nome_jukebox,
             'faturamento': money(valor),
             'faturamento_numero': float(valor),
-            'creditos': stats['quantidade'],
+            'creditos': stats['creditos_concedidos'],
+            'transacoes': stats['transacoes'],
+            'faturamento_pix': money(pix_val),
+            'faturamento_pix_numero': float(pix_val),
+            'faturamento_dinheiro': money(din_val),
+            'faturamento_dinheiro_numero': float(din_val),
             'is_active': maquina.is_active,
         }
         faturamento_por_maquina.append(item)
@@ -291,7 +326,14 @@ def painel_administrativo(
         'resumo': {
             'faturamento_total': money(total),
             'faturamento_total_numero': float(total),
-            'creditos_vendidos': creditos.count(),
+            'faturamento_pix_total': money(resumo_agg['faturamento_pix']),
+            'faturamento_pix_total_numero': float(_decimal_or_zero(resumo_agg['faturamento_pix'])),
+            'faturamento_dinheiro_total': money(resumo_agg['faturamento_dinheiro']),
+            'faturamento_dinheiro_total_numero': float(
+                _decimal_or_zero(resumo_agg['faturamento_dinheiro'])
+            ),
+            'creditos_vendidos': int(resumo_agg['creditos_vendidos'] or 0),
+            'transacoes': creditos.count(),
             'musicas_tocadas': tocadas.count(),
             'maquinas_ativas': maquinas_ativas,
         },

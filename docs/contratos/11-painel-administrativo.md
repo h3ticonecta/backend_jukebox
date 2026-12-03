@@ -70,7 +70,10 @@ GET /api/v1/maquinas/painel-administrativo/
       "nome_jukebox": "Pesque Pague",
       "faturamento": "1423.00",
       "faturamento_numero": 1423.0,
+      "faturamento_pix_numero": 500.0,
+      "faturamento_dinheiro_numero": 923.0,
       "creditos": 2108,
+      "transacoes": 180,
       "is_active": true
     },
     {
@@ -101,10 +104,10 @@ GET /api/v1/maquinas/painel-administrativo/
 | Componente no print | Campo |
 |---|---|
 | Faturamento Total | `resumo.faturamento_total` (exibir em R$) |
-| Créditos Vendidos | `resumo.creditos_vendidos` |
+| Créditos Vendidos | `resumo.creditos_vendidos` (soma de `quantidade_creditos`, não contagem de POSTs) |
 | Músicas Tocadas | `resumo.musicas_tocadas` |
 | Máquinas Ativas | `resumo.maquinas_ativas` (sempre total global de `is_active=true`) |
-| Cards “Faturamento por Máquina” | `faturamento_por_maquina[]` |
+| Cards “Faturamento por Máquina” | `faturamento_por_maquina[]` — total em R$, `faturamento_pix_numero`, `faturamento_dinheiro_numero`, créditos concedidos |
 | Gráfico de barras | `grafico_faturamento_por_maquina[]` (eixo Y = `valor`) |
 | Combo “Todas as máquinas” | `maquinas_opcoes` + query `maquina_id` |
 | Filtros de período | query `periodo=hoje` \| `semana` \| `mes` \| `tudo` |
@@ -129,6 +132,8 @@ curl "https://backendjukebox-dev.up.railway.app/api/v1/maquinas/painel-administr
 
 ## Notas
 
-- `faturamento_total` soma apenas **créditos inseridos**; músicas tocadas entram só no contador `musicas_tocadas`.
+- `faturamento_total` soma o campo **`valor` (R$)** dos registros `Credito`; **PIX** = `origem: pix`; **Dinheiro** = demais origens (`moeda`, `nota`, etc.).
+- `creditos_vendidos` soma **`quantidade_creditos`** (créditos concedidos na máquina), não o número de transações (`transacoes` no resumo).
+- Músicas tocadas entram só no contador `musicas_tocadas`.
 - Máquinas sem vendas no período aparecem com `faturamento` `0.00` e `creditos` `0`.
 - CORS: inclua `https://jukebox.h3ti.com.br` em `CORS_ALLOWED_ORIGINS` no backend.
