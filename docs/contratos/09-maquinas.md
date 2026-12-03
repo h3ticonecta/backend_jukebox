@@ -48,6 +48,7 @@ O login da máquina (`POST /auth/`) devolve um `token` próprio da jukebox, dife
     { "acao": "esquerda", "label": "Esquerda", "tecla": "E" },
     { "acao": "direita", "label": "Direita", "tecla": "R" },
     { "acao": "credito", "label": "Crédito", "tecla": "K" },
+    { "acao": "noteiro", "label": "Noteiro", "tecla": "Z" },
     { "acao": "hits", "label": "HITS", "tecla": "I" },
     { "acao": "fila", "label": "Fila", "tecla": "F" },
     { "acao": "pular", "label": "Pular", "tecla": "P" },
@@ -83,6 +84,7 @@ Envie só as ações que mudaram ou a lista completa. `label` é fixo no backend
 | `esquerda` | Esquerda | `E` |
 | `direita` | Direita | `R` |
 | `credito` | Crédito | `K` |
+| `noteiro` | Noteiro (aceitador de cédulas) | `Z` |
 | `hits` | HITS | `I` |
 | `fila` | Fila | `F` |
 | `pular` | Pular | `P` |

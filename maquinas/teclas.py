@@ -6,6 +6,7 @@ TECLAS_PADRAO = [
     {'acao': 'esquerda', 'label': 'Esquerda', 'tecla': 'E'},
     {'acao': 'direita', 'label': 'Direita', 'tecla': 'R'},
     {'acao': 'credito', 'label': 'Crédito', 'tecla': 'K'},
+    {'acao': 'noteiro', 'label': 'Noteiro', 'tecla': 'Z'},
     {'acao': 'hits', 'label': 'HITS', 'tecla': 'I'},
     {'acao': 'fila', 'label': 'Fila', 'tecla': 'F'},
     {'acao': 'pular', 'label': 'Pular', 'tecla': 'P'},
