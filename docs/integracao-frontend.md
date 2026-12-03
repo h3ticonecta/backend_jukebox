@@ -23,6 +23,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 | [Máquinas](./contratos/09-maquinas.md) | `/api/v1/maquinas/` | Cadastrar jukebox e vincular com usuário/senha |
 | [Eventos e relatórios](./contratos/10-maquinas-eventos.md) | `/api/v1/maquinas/creditos/` | Créditos, músicas tocadas, faturamento e ranking |
 | [Painel administrativo](./contratos/11-painel-administrativo.md) | `GET /api/v1/maquinas/painel-administrativo/` | Dashboard `jukebox.h3ti.com.br/#/admin` |
+| [Usuários do painel](./contratos/15-usuarios-painel.md) | `CRUD /api/v1/usuarios-painel/` | Aba Usuários no painel admin |
 | [Roleta](./contratos/12-roleta.md) | `GET/PUT/PATCH /api/v1/maquinas/{id}/roleta/` | Configuração da roleta por máquina |
 | [PIX Mercado Pago](./contratos/13-pix-mercadopago.md) | `POST /api/v1/pagamentos/pix/qrcode/` | QR Code PIX e crédito automático |
 

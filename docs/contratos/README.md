@@ -25,6 +25,7 @@
 | 12 | `GET/PUT/PATCH` | `/api/v1/maquinas/{id}/roleta/` | [12-roleta.md](./12-roleta.md) | Implementado |
 | 13 | `POST` | `/api/v1/pagamentos/pix/qrcode/` | [13-pix-mercadopago.md](./13-pix-mercadopago.md) | Implementado |
 | 14 | `GET/CRUD` | `/api/v1/pagamentos/pix-creditos/` | [14-pix-creditos-config.md](./14-pix-creditos-config.md) | Implementado |
+| 15 | `GET/CRUD` | `/api/v1/usuarios-painel/` | [15-usuarios-painel.md](./15-usuarios-painel.md) | Implementado |
 
 > Contratos 07 e 08 (CRUD/upload legado) foram substituídos pelo **06** (file manager).
 

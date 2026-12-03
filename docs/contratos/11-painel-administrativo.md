@@ -121,7 +121,7 @@ GET /api/v1/maquinas/painel-administrativo/
 | Dashboard | Este contrato |
 | Máquinas | [09-maquinas.md](./09-maquinas.md) `CRUD /api/v1/maquinas/` |
 | Configurações | Buckets / músicas — contratos 04–06 |
-| Usuários | Token admin via Django `User` (a definir no front ou Admin Django) |
+| Usuários | [15-usuarios-painel.md](./15-usuarios-painel.md) — `CRUD /api/v1/usuarios-painel/` |
 
 ## Exemplo
 

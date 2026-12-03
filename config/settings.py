@@ -100,6 +100,7 @@ INSTALLED_APPS = [
     'musicas.apps.MusicasConfig',
     'maquinas.apps.MaquinasConfig',
     'pagamentos.apps.PagamentosConfig',
+    'contas.apps.ContasConfig',
 ]
 
 MIDDLEWARE = [
