@@ -8,7 +8,7 @@ from maquinas.models import Credito, Maquina
 DEFAULT_MP_PAYER_EMAIL = 'gustavo.santos@h3ti.com.br'
 
 class PixCreditoOpcao(models.Model):
-    """Valor PIX oferecido na jukebox e quantidade de créditos concedidos ao pagar."""
+    """Valor em R$ e quantidade de créditos concedidos (PIX, moeda, nota, etc.)."""
 
     valor_pix = models.DecimalField(
         'valor PIX (R$)',
@@ -18,7 +18,7 @@ class PixCreditoOpcao(models.Model):
     )
     quantidade_creditos = models.PositiveIntegerField(
         'quantidade de créditos',
-        help_text='Créditos inseridos na máquina quando o PIX deste valor for aprovado.',
+        help_text='Créditos inseridos na máquina quando este valor em R$ for pago/inserido.',
     )
     ordem = models.PositiveSmallIntegerField('ordem', default=0)
     ativo = models.BooleanField('ativo', default=True)

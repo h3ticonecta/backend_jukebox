@@ -15,6 +15,7 @@ from pagamentos.mercadopago_client import (
     normalizar_expiracao_segundos,
     webhook_base_url,
 )
+from pagamentos.creditos_config import quantidade_creditos_para_valor_pix
 from pagamentos.models import (
     DEFAULT_MP_PAYER_EMAIL,
     MercadoPagoConfig,
@@ -62,15 +63,6 @@ def notification_url(config):
     if not base:
         return ''
     return f'{base}/api/v1/pagamentos/webhook/mercadopago/'
-
-
-def quantidade_creditos_para_valor_pix(valor):
-    """Créditos configurados para o valor PIX; fallback 1 crédito por R$ 1,00 arredondado."""
-    valor_dec = Decimal(valor).quantize(Decimal('0.01'))
-    opcao = PixCreditoOpcao.objects.filter(valor_pix=valor_dec, ativo=True).first()
-    if opcao:
-        return opcao.quantidade_creditos
-    return max(1, int(valor_dec))
 
 
 def pix_credito_opcoes_payload():
@@ -237,7 +229,8 @@ def registrar_credito_pix(cobranca):
         qtd = quantidade_creditos_para_valor_pix(cobranca.valor)
     credito = Credito.objects.create(
         maquina=cobranca.maquina,
-        valor=Decimal(qtd),
+        valor=cobranca.valor,
+        quantidade_creditos=qtd,
         origem=CreditoOrigem.PIX,
         observacao=(
             f'PIX R$ {cobranca.valor} → {qtd} crédito(s) — MP #{cobranca.mp_payment_id or cobranca.id}'

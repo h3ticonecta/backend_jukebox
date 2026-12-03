@@ -7,6 +7,7 @@ from rest_framework.response import Response
 
 from maquinas.auth import resolve_maquina
 from maquinas.models import Credito, Maquina, MusicaTocada
+from pagamentos.creditos_config import quantidade_creditos_para_valor
 from maquinas.serializers import (
     CreditoCreateSerializer,
     CreditoSerializer,
@@ -125,9 +126,12 @@ class MaquinaViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
+        valor_reais = serializer.validated_data['valor']
+        qtd_creditos = quantidade_creditos_para_valor(valor_reais)
         credito = Credito.objects.create(
             maquina=maquina,
-            valor=serializer.validated_data['valor'],
+            valor=valor_reais,
+            quantidade_creditos=qtd_creditos,
             origem=serializer.validated_data.get('origem') or 'moeda',
             observacao=serializer.validated_data.get('observacao') or '',
         )

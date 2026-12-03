@@ -64,6 +64,10 @@ class Credito(models.Model):
         verbose_name='máquina',
     )
     valor = models.DecimalField('valor (R$)', max_digits=10, decimal_places=2)
+    quantidade_creditos = models.PositiveIntegerField(
+        'quantidade de créditos',
+        help_text='Créditos concedidos na máquina (configuração em Pagamentos → créditos).',
+    )
     origem = models.CharField(
         'origem',
         max_length=20,

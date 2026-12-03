@@ -141,6 +141,7 @@ class CreditoSerializer(serializers.ModelSerializer):
             'maquina',
             'maquina_nome',
             'valor',
+            'quantidade_creditos',
             'origem',
             'observacao',
             'created_at',

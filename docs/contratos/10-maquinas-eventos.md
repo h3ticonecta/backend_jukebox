@@ -63,11 +63,14 @@ Authorization: Maquina <token>
   "maquina": 1,
   "maquina_nome": "Bar Central",
   "valor": "5.00",
+  "quantidade_creditos": 7,
   "origem": "moeda",
   "observacao": "",
   "created_at": "2026-09-02T16:20:00+00:00"
 }
 ```
+
+`quantidade_creditos` segue a tabela **Pagamentos → créditos (configuração)** no admin (mesma regra do PIX). O app deve somar esse campo no saldo da máquina — não multiplicar `valor` por uma taxa fixa.
 
 ---
 

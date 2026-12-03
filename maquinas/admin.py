@@ -264,7 +264,7 @@ class RoletaFaixaValorAdmin(admin.ModelAdmin):
 
 @admin.register(Credito)
 class CreditoAdmin(admin.ModelAdmin):
-    list_display = ('maquina', 'valor', 'origem', 'created_at')
+    list_display = ('maquina', 'valor', 'quantidade_creditos', 'origem', 'created_at')
     list_filter = ('origem', 'maquina', 'created_at')
     search_fields = ('maquina__nome_jukebox', 'observacao')
     readonly_fields = ('created_at',)
