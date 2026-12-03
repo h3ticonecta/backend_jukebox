@@ -79,7 +79,14 @@ def relatorio_faturamento(maquina_id=None, inicio=None, fim=None):
     creditos = apply_period(creditos, inicio, fim)
     tocadas = apply_period(tocadas, inicio, fim)
 
-    total = creditos.aggregate(total=Sum('valor'))['total'] or Decimal('0')
+    agg = creditos.aggregate(
+        total=Sum('valor'),
+        faturamento_pix=Sum('valor', filter=Q(origem=CreditoOrigem.PIX)),
+        faturamento_dinheiro=Sum('valor', filter=~Q(origem=CreditoOrigem.PIX)),
+    )
+    total = _decimal_or_zero(agg['total'])
+    pix_val = _decimal_or_zero(agg['faturamento_pix'])
+    din_val = _decimal_or_zero(agg['faturamento_dinheiro'])
     por_origem = [
         {'origem': row['origem'], 'total': money(row['total']), 'quantidade': row['quantidade']}
         for row in creditos.values('origem').annotate(
@@ -116,6 +123,11 @@ def relatorio_faturamento(maquina_id=None, inicio=None, fim=None):
         'fim': fim or None,
         'maquina_id': int(maquina_id) if maquina_id else None,
         'faturamento_total': money(total),
+        'faturamento_total_numero': float(total),
+        'faturamento_pix': money(pix_val),
+        'faturamento_pix_numero': float(pix_val),
+        'faturamento_dinheiro': money(din_val),
+        'faturamento_dinheiro_numero': float(din_val),
         'creditos_quantidade': int(
             creditos.aggregate(total=Sum('quantidade_creditos'))['total'] or 0
         ),
@@ -137,6 +149,10 @@ def leitura_faturamento(maquina, data_inicio=None, data_fim=None):
     creditos = base['creditos_quantidade']
     transacoes = base.get('transacoes_quantidade', creditos)
     faturamento = base['faturamento_total']
+    faturamento_pix = base.get('faturamento_pix', money(Decimal('0')))
+    faturamento_dinheiro = base.get('faturamento_dinheiro', money(Decimal('0')))
+    pix_num = base.get('faturamento_pix_numero', 0.0)
+    din_num = base.get('faturamento_dinheiro_numero', 0.0)
     tocadas = base['tocadas_quantidade']
 
     return {
@@ -146,9 +162,14 @@ def leitura_faturamento(maquina, data_inicio=None, data_fim=None):
         'data_fim': data_fim or base.get('fim'),
         'faturamento': faturamento,
         'faturamento_total': faturamento,
+        'faturamento_total_numero': base['faturamento_total_numero'],
         'total_faturamento': faturamento,
         'valor': faturamento,
         'valor_total': faturamento,
+        'faturamento_pix': faturamento_pix,
+        'faturamento_pix_numero': pix_num,
+        'faturamento_dinheiro': faturamento_dinheiro,
+        'faturamento_dinheiro_numero': din_num,
         'creditos': creditos,
         'total_creditos': creditos,
         'creditos_inseridos': creditos,

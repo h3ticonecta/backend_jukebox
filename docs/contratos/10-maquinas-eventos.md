@@ -130,10 +130,15 @@ Omita as duas datas para **todo o período**. Presets (`hoje`, `esta semana`, et
   "data_fim": "2026-09-14",
   "faturamento": "45.00",
   "faturamento_total": "45.00",
+  "faturamento_total_numero": 45.0,
+  "faturamento_pix": "20.00",
+  "faturamento_pix_numero": 20.0,
+  "faturamento_dinheiro": "25.00",
+  "faturamento_dinheiro_numero": 25.0,
   "total_faturamento": "45.00",
   "valor": "45.00",
   "valor_total": "45.00",
-  "creditos": 9,
+  "creditos": 21,
   "total_creditos": 9,
   "creditos_inseridos": 9,
   "creditos_quantidade": 9,
@@ -150,8 +155,10 @@ Omita as duas datas para **todo o período**. Presets (`hoje`, `esta semana`, et
 
 | Campo | Significado |
 |---|---|
-| `faturamento` / `valor` | Soma em R$ dos créditos inseridos (`POST /creditos/`) no período |
-| `creditos` / `transacoes` | Quantidade de registros de crédito (cada inserção de dinheiro = 1) |
+| `faturamento` / `valor` | Soma em R$ do campo `valor` dos registros `Credito` no período |
+| `faturamento_pix*` / `faturamento_dinheiro*` | Partição: PIX (`origem=pix`) vs demais origens (moeda, nota, etc.) |
+| `creditos` | Soma de `quantidade_creditos` (créditos concedidos) |
+| `transacoes` | Quantidade de registros `Credito` (cada `POST /creditos/` = 1) |
 | `tocadas` | Quantidade de músicas escolhidas (`POST /tocadas/`) — informativo, não entra no faturamento |
 
 ---
